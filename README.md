@@ -21,6 +21,27 @@ python NearMaximalCurve.py 54153111013 0
 python ConstructDeuringCurve.py
 ```
 
+To reproduce the finite computation establishing the sharp cutoff `n = 27`, run:
+
+```python
+from FixedDeficitCubics import (
+    enumerate_cubics,
+    enumerate_large_weight,
+    filter_BH,
+)
+
+pairs, counts = enumerate_large_weight(0, diagnostics=True)
+cubics = filter_BH(enumerate_cubics(0))
+
+exceptions = [
+    (p, n) for p, n in pairs
+    if all(P(n) != p for P in cubics)
+]
+
+print(counts)
+print("exceptions:", exceptions)
+```
+
 You can also regenerate the manuscripts plots (and variations) with
 ```console
 python plot_generation/NearPerfectDomainsPlot.py
