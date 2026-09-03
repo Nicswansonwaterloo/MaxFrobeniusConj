@@ -18,7 +18,7 @@ BITS = 256
 
 
 def parameters(bits):
-    r"""Find the parameters of the family in Theorem~\ref{thm:every-delta}."""
+    """Find parameters for the one-parameter family in the manuscript."""
     def least_n(predicate):
         """Return the least nonnegative n satisfying predicate(n)."""
         lo, hi = ZZ(0), ZZ(1)
@@ -36,52 +36,52 @@ def parameters(bits):
     upper = (ZZ(1) << bits) - 1
     discriminant = lambda n: 4 * n**2 + 4 * n - 1
 
-    # These are the n for which some c in [n+1,2(n+1)] gives a p of size bits.
+    # These are the n for which some t in [n+1,2(n+1)] gives a p of size bits.
     n_min = least_n(lambda n: (2 * discriminant(n) - 1) * (n + 1) >= lower)
     n_max = least_n(lambda n: (discriminant(n) - 1) * (n + 1) > upper) - 1
     assert n_min <= n_max
 
     n = ZZ.random_element(n_min, n_max + 1)
     D = discriminant(n)
-    c_min = max(n + 1, (lower + n + D) // D)
-    c_max = min(2 * (n + 1), (upper + n + 1) // D)
-    assert c_min <= c_max
+    t_min = max(n + 1, (lower + n + D) // D)
+    t_max = min(2 * (n + 1), (upper + n + 1) // D)
+    assert t_min <= t_max
 
     while True:
-        c = ZZ.random_element(c_min, c_max + 1)
-        p = D * c - (n + 1)
-        if p.is_prime(proof=False):
-            assert n + 1 <= c <= 2 * (n + 1)
+        t = ZZ.random_element(t_min, t_max + 1)
+        p = D * t - (n + 1)
+        if p.is_prime():
+            assert n + 1 <= t <= 2 * (n + 1)
             assert p.nbits() == bits
-            return n, c, D, p
+            return n, t, D, p
 
 
-def maximal_order(n, c, D, p):
-    r"""Construct the maximal order attached to Q in Appendix~\ref{app:param_ex}."""
+def maximal_order(n, t, D, p):
+    """Construct the maximal order attached to the appendix's form Q_{n,t}."""
     assert D == 4 * n**2 + 4 * n - 1
-    assert p == D * c - (n + 1)
+    assert p == D * t - (n + 1)
 
-    Q = TernaryQF([n, n + 1, c, 0, 1, 1])
+    Q = TernaryQF([n, n + 1, t, 0, 1, 1])
     assert Q.disc() == p
     assert Q.is_positive_definite()
 
-    B = QuaternionAlgebra(-c * (n + 1), -p * (n + 1), names=("u", "v", "w"))
+    B = QuaternionAlgebra(-t * (n + 1), -p * (n + 1), names=("u", "v", "w"))
     u, v, _ = B.gens()
     one = B.one()
     i = u
     j = (one + (v - u) / (n + 1)) / 2
-    k = one - i * j / c
+    k = one - i * j / t
     O = B.quaternion_order([one, i, j, k])
 
-    assert i**2 == -c * (n + 1)
-    assert j**2 == j - c * n
+    assert i**2 == -t * (n + 1)
+    assert j**2 == j - t * n
     assert k**2 == k - n * (n + 1)
     assert j * k == -n * i
     assert k * i == (n + 1) * (one - j)
-    assert i * j == c * (one - k)
+    assert i * j == t * (one - k)
     assert k * j == -one + n * i + j + k
     assert i * k == i + (n + 1) * j
-    assert j * i == i + c * k
+    assert j * i == i + t * k
     assert B.is_definite()
     assert B.discriminant() == O.discriminant() == p
     assert O.is_maximal()
@@ -141,8 +141,8 @@ def deuring_curve(O, p):
 if __name__ == "__main__":
     set_random_seed(67)
     started = perf_counter()
-    n, c, D, p = parameters(BITS)
-    O = maximal_order(n, c, D, p)
+    n, t, D, p = parameters(BITS)
+    O = maximal_order(n, t, D, p)
     order_time = perf_counter() - started
 
     started = perf_counter()
@@ -152,7 +152,7 @@ if __name__ == "__main__":
     a, b = O_E.quaternion_algebra().invariants()
     print("n =", n)
     print("D =", D)
-    print("c =", c)
+    print("t =", t)
     print("p =", p)
     print(f"parameter and order time = {order_time:.3f} seconds")
     print(f"Deuring time = {deuring_time:.3f} seconds")

@@ -13,7 +13,12 @@ from sage.all import ZZ, polygen
 
 COMPUTATIONS_PATH = Path(__file__).resolve().parent.parent
 path.insert(0, str(COMPUTATIONS_PATH))
-from FixedDeficitCubics import enumerate_cubics, enumerate_large_weight, filter_BH
+from FixedDeficitCubics import (
+    certifies_no_prime_values_from,
+    enumerate_cubics,
+    enumerate_large_weight,
+    filter_BH,
+)
 
 
 PLOT_PATH = COMPUTATIONS_PATH / "figures"
@@ -24,7 +29,7 @@ PRIME_COLOR = "#E69F00"
 GRAY_COLOR = "#A1A7AD"
 EXCEPTIONAL_COLOR = "#A14B3F"
 SAMPLES = 320
-n = polygen(ZZ, "n")
+m = polygen(ZZ, "m")
 
 
 def normalized_height(coefficients, x):
@@ -76,10 +81,15 @@ assert d >= 0
 
 cubics = enumerate_cubics(d)
 BH = filter_BH(cubics)
+if d == 0:
+    assert all(
+        certifies_no_prime_values_from(P, 27)
+        for P in set(cubics) - set(BH)
+    )
 
-# FixedDeficitCubics uses the minimum m; the plot uses the ambient index n=m+d.
-ambient_cubics = {P(n - d): representatives for P, representatives in cubics.items()}
-ambient_BH = {P(n - d) for P in BH}
+# The manuscript writes n for the minimum and m=n+d for the ambient interval.
+ambient_cubics = {P(m - d): representatives for P, representatives in cubics.items()}
+ambient_BH = {P(m - d) for P in BH}
 coefficients = {
     P: tuple(P[i] for i in (2, 1, 0))
     for P in ambient_cubics
@@ -191,7 +201,7 @@ if exceptional_points:
 orbit_count = sum(map(len, cubics.values()))
 if d > 0:
     axis.set_title(
-        rf"$d={d}:\quad (P_\lambda(n-d)-2n^3)/n^2$",
+        rf"$d={d}:\quad (P_\lambda(m-d)-2m^3)/m^2$",
         pad=7,
         fontsize=10.5,
     )
@@ -199,7 +209,7 @@ axis.text(
     0.984,
     0.028,
     rf"{orbit_count} $S_4$-orbits; {len(cubics)} distinct cubics; "
-    rf"{len(BH)} primitive cubics",
+    rf"{len(BH)} Bateman--Horn cubics",
     transform=axis.transAxes,
     horizontalalignment="right",
     color="#262626",
@@ -214,10 +224,10 @@ figure.savefig(FIGURE_PATH, dpi=450, facecolor="white", bbox_inches="tight")
 plt.close(figure)
 
 prime_count = sum(map(len, prime_points.values()))
-print(f"d = {d}; n in [{n_min}, {n_max}]")
+print(f"d = {d}; m in [{n_min}, {n_max}]")
 print(f"S_4-orbits in Lambda_d = {orbit_count}")
 print(f"distinct cubics = {len(cubics)}")
-print(f"primitive cubics = {len(BH)}")
+print(f"Bateman-Horn cubics = {len(BH)}")
 print(f"prime values plotted = {prime_count}")
 print(f"exceptional large-weight pairs = {len(exceptional_points)}")
 print("Done!")

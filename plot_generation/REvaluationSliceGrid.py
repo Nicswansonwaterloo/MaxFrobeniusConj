@@ -74,7 +74,7 @@ plt.rcParams.update(
         "text.usetex": True,
     }
 )
-figure, axes = plt.subplots(2, 2, figsize=(8.4, 4.4), sharex=True, sharey=True)
+figure, axes = plt.subplots(2, 2, figsize=(5.0, 2.9), sharex=True, sharey=True)
 
 for axis, w in zip(axes.flat, W):
     values = np.ma.masked_where(V + float(w) - U > 2 + 1e-12, R(U, V, float(w)))
@@ -149,7 +149,7 @@ for axis in axes[:, 0]:
 for axis in axes[-1, :]:
     axis.set_xlabel(r"$u$")
 
-colorbar_axis = figure.add_axes((0.902, 0.135, 0.014, 0.78))
+colorbar_axis = figure.add_axes((0.84, 0.135, 0.018, 0.78))
 colorbar = figure.colorbar(
     matplotlib.cm.ScalarMappable(norm=normalization, cmap=color_map),
     cax=colorbar_axis,
@@ -161,9 +161,9 @@ colorbar.outline.set_linewidth(0.75)
 
 figure.subplots_adjust(
     left=0.07,
-    right=0.875,
-    bottom=0.11,
-    top=0.95,
+    right=0.80,
+    bottom=0.15,
+    top=0.92,
     wspace=0.09,
     hspace=0.11,
 )

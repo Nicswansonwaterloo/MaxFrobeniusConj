@@ -1,21 +1,10 @@
-"""Numerically evaluate the Bateman--Horn constant in Corollary 3.4."""
+"""Evaluate the constant in the Bateman--Horn wisde-prime corollary."""
 
 from sys import argv
-from sage.all import GF, RR, ZZ, polygen, prime_range
-from FixedDeficitCubics import enumerate_cubics, filter_BH
+from sage.all import GF, RR, ZZ, prime_range
+from FixedDeficitCubics import WISDE_CUBICS, enumerate_cubics, filter_BH
 
-n = polygen(ZZ, "n")
-polynomials = (
-    2 * n**3 + 4 * n**2 - 3 * n - 4,
-    2 * n**3 + 5 * n**2 + n - 1,
-    2 * n**3 + 5 * n**2 - 7 * n - 9,
-    2 * n**3 + 6 * n**2 + n - 4,
-    2 * n**3 + 6 * n**2 - 9 * n - 24,
-    2 * n**3 + 6 * n**2 - n - 1,
-    2 * n**3 + 6 * n**2 + n - 2,
-    2 * n**3 + 6 * n**2 - 13 * n - 16,
-    2 * n**3 + 6 * n**2 - 3 * n - 6,
-)
+polynomials = WISDE_CUBICS
 assert set(polynomials) == set(filter_BH(enumerate_cubics(0)))
 
 bound = ZZ(argv[1]) if len(argv) > 1 else ZZ(10**6)

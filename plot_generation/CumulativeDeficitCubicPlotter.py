@@ -30,7 +30,7 @@ COLORS = (
 )
 SAMPLES = 240
 MAX_CURVES_PER_CLASS = 72
-n = polygen(ZZ, "n")
+m = polygen(ZZ, "m")
 
 
 def normalized_height(coefficients, x):
@@ -107,7 +107,7 @@ for d in range(D + 1):
     BH = filter_BH(cubics)
     orbit_count += sum(map(len, cubics.values()))
     for P in cubics:
-        ambient = P(n - d)
+        ambient = P(m - d)
         triple = tuple(ambient[i] for i in (2, 1, 0))
         assert 1 <= triple[0] <= 6
         families.append((d, triple, P in BH))
@@ -115,7 +115,7 @@ for d in range(D + 1):
     print(f"d = {d}: {len(cubics)} distinct cubics; {len(BH)} Bateman--Horn")
 
 n_min, n_max = plotting_range([
-    triple for _, triple, is_primitive in families if is_primitive
+    triple for _, triple, is_BH in families if is_BH
 ])
 FIGURE_PATH = PLOT_PATH / f"cubic_families_D_{D}.png"
 print(f"Writing plot to {FIGURE_PATH} ...")
@@ -127,8 +127,8 @@ curves = {}
 for d in range(D + 1):
     triples = representative_triples([
         triple
-        for deficit, triple, is_primitive in families
-        if deficit == d and is_primitive
+        for deficit, triple, is_BH in families
+        if deficit == d and is_BH
     ])
     curves[d] = []
     for c2, c1, c0 in triples:
@@ -139,7 +139,9 @@ for d in range(D + 1):
 plt.rcParams.update(
     {
         "font.family": "serif",
-        "font.size": 10.5,
+        # Slightly oversize source text so it matches the 11 pt manuscript
+        # after the tightly cropped raster is fitted to the text block.
+        "font.size": 12.5,
         "text.usetex": True,
         "axes.spines.top": False,
         "axes.spines.right": False,
@@ -169,9 +171,9 @@ axis.legend(
     loc="upper right",
     frameon=False,
     ncol=D + 1,
-    fontsize=10.2,
-    handlelength=1.8,
-    columnspacing=1.1,
+    fontsize=12.5,
+    handlelength=1.4,
+    columnspacing=0.7,
     borderaxespad=0.45,
 )
 cubic_count = len({triple for _, triple, _ in families})
@@ -184,7 +186,7 @@ figure.tight_layout(pad=0.45)
 figure.savefig(FIGURE_PATH, dpi=450, facecolor="white", bbox_inches="tight")
 plt.close(figure)
 
-print(f"0 <= d <= {D}; n in [{n_min}, {n_max}]")
+print(f"0 <= d <= {D}; m in [{n_min}, {n_max}]")
 print(f"S_4-orbits = {orbit_count}")
 print(f"cubic instances = {len(families)}")
 print(f"distinct ambient cubics = {cubic_count}")

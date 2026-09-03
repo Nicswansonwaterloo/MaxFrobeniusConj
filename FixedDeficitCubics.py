@@ -25,13 +25,41 @@ for sigma in Permutations(4):
 
 
 def cubic(lam):
-    """Construct the footnote cubic from a representative beginning with zero."""
+    """Return the discriminant cubic P_lam for a tuple beginning with zero."""
     _, a, b, l4, l5, l6 = lam
     r, s, t = l6 - a - b, l5 - b, l4 - a
     wt = sum(lam)
-    C1 = r * s + r * t + s * t - r**2 - s**2 - t**2 + 2 * b * t + 2 * a * s + 4 * a * b
+    C1 = (
+        r * s + r * t + s * t - r**2 - s**2 - t**2
+        + 2 * b * t + 2 * a * s + 4 * a * b
+    )
     C0 = -r * s * t - b * t**2 - a * s**2
     return 2 * n**3 + wt * n**2 + C1 * n + C0
+
+
+WISDE_LAMBDAS = (
+    (0, 0, 1, 2, 0, 1),
+    (0, 0, 1, 1, 1, 2),
+    (0, 1, 1, 0, 3, 0),
+    (0, 0, 1, 2, 1, 2),
+    (0, 0, 2, 3, 0, 1),
+    (0, 1, 1, 0, 1, 3),
+    (0, 1, 1, 0, 2, 2),
+    (0, 1, 1, 0, 4, 0),
+    (0, 1, 2, 0, 0, 3),
+)
+WISDE_CUBICS = (
+    2 * n**3 + 4 * n**2 - 3 * n - 4,
+    2 * n**3 + 5 * n**2 + n - 1,
+    2 * n**3 + 5 * n**2 - 7 * n - 9,
+    2 * n**3 + 6 * n**2 + n - 4,
+    2 * n**3 + 6 * n**2 - 9 * n - 24,
+    2 * n**3 + 6 * n**2 - n - 1,
+    2 * n**3 + 6 * n**2 + n - 2,
+    2 * n**3 + 6 * n**2 - 13 * n - 16,
+    2 * n**3 + 6 * n**2 - 3 * n - 6,
+)
+assert tuple(map(cubic, WISDE_LAMBDAS)) == WISDE_CUBICS
 
 
 def enumerate_cubics(d):
@@ -59,14 +87,41 @@ def enumerate_cubics(d):
     }
 
 
-def filter_BH(cubics):
-    """Retain the Bateman--Horn cubics."""
-    BH = {}
+def fixed_divisor(P):
+    """Return the fixed divisor of an integer polynomial."""
+    return abs(gcd(P(i) for i in range(P.degree() + 1)))
+
+
+def classify_cubics(cubics):
+    """Split cubics by the two elementary Bateman--Horn obstructions."""
+    fixed, reducible, viable = {}, {}, {}
     for P, representatives in cubics.items():
-        fixed_divisor = abs(gcd(P(i) for i in range(P.degree() + 1)))
-        if P.is_irreducible() and fixed_divisor == 1:
-            BH[P] = representatives
-    return BH
+        if fixed_divisor(P) > 1:
+            fixed[P] = representatives
+        elif not P.is_irreducible():
+            reducible[P] = representatives
+        else:
+            viable[P] = representatives
+    return fixed, reducible, viable
+
+
+def filter_BH(cubics):
+    """Retain the irreducible cubics having no nontrivial fixed divisor."""
+    return classify_cubics(cubics)[2]
+
+
+def certifies_no_prime_values_from(P, start):
+    """Certify the elementary obstruction to prime values for n >= start."""
+    start = ZZ(start)
+    shifted = P(n + start)
+    if fixed_divisor(P) > 1:
+        return all(c >= 0 for c in shifted) and P(start) > fixed_divisor(P)
+    if P.is_irreducible():
+        return False
+    return all(
+        factor(start) > 1 and all(c >= 0 for c in factor(n + start))
+        for factor, _ in P.factor()
+    )
 
 
 def negative_interval(A, B, C):
@@ -183,11 +238,21 @@ def enumerate_large_weight(d, n_min=None, n_max=None, diagnostics=False):
 if __name__ == "__main__":
     d = ZZ(argv[1]) if len(argv) > 1 else ZZ(0)
     cubics = enumerate_cubics(d)
-    BH = filter_BH(cubics)
+    fixed, reducible, BH = classify_cubics(cubics)
+
+    if d == 0:
+        assert (len(fixed), len(reducible), len(BH)) == (37, 23, 9)
+        assert set(BH) == set(WISDE_CUBICS)
+        assert all(
+            certifies_no_prime_values_from(P, 27)
+            for P in set(fixed) | set(reducible)
+        )
 
     print("d =", d)
     print("S_4-orbits in Lambda_d =", sum(map(len, cubics.values())))
     print("distinct cubics =", len(cubics))
+    print("cubics with nontrivial fixed divisor =", len(fixed))
+    print("remaining reducible cubics =", len(reducible))
     print("Bateman-Horn cubics =", len(BH))
     for P, representatives in BH.items():
         print(P, representatives)
